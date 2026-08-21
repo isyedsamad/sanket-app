@@ -30,6 +30,14 @@ The application has been restructured to support bilingual regional languages (E
 
 ### 2. 🔋 Background Persistence & Swipe Survival
 - Integrates partial CPU `WakeLock` to keep the offline receiver active even during low-power, screen-off states.
+- Utilizes `AlarmManager` for 1-second auto-restart of foreground scanning service if the app is swiped away from recent apps.
+
+### 3. 🇮🇳 Bilingual Regional Hindi Support
+- Translates dynamic warnings, titles, text entries, and layout buttons directly to assist local search-and-rescue teams.
+
+### 4. 🛰️ FusedLocation & Broadcaster Controls
+- Real-time FusedLocationProviderClient coordinates displayed directly on the broadcaster dashboard.
+- Features a **STOP SOS / रोकें** control button to clear current advertisements and reset the UI immediately.
 
 ---
 
@@ -37,10 +45,10 @@ The application has been restructured to support bilingual regional languages (E
 
 ```mermaid
 graph TD
-    A[SOS Broadcaster] -->|Pack JSON Payload| B(Nearby Connection Advertiser)
-    B -->|Bluetooth BLE / Wi-Fi Mesh| C[Nearby Connection Scanner]
-    C -->|Unpack JSON Payload| D[Discovered Alert Dashboard]
-    D -->|Request Connection| E[P2P Mesh Chat Room]
+    A[SOS Broadcaster] -->|"Pack JSON Payload"| B[Nearby Connection Advertiser]
+    B -->|"Bluetooth BLE / Wi-Fi Mesh"| C[Nearby Connection Scanner]
+    C -->|"Unpack JSON Payload"| D[Discovered Alert Dashboard]
+    D -->|"Request Connection"| E[P2P Mesh Chat Room]
 ```
 
 ### 1. Broadcasting (SOS Host)
