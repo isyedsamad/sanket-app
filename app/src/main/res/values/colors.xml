@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="black">#FF000000</color>
+    <color name="white">#FFFFFFFF</color>
+    <color name="dark">#172121</color>
+    <color name="middark">#444554</color>
+    <color name="red">#cf0000</color>
+    <color name="bg_midnight">#0A0B10</color>
+    <color name="bg_card">#1E1F29</color>
+    <color name="accent_crimson">#E63946</color>
+    <color name="accent_coral">#FF8A80</color>
+    <color name="text_primary">#FFFFFF</color>
+    <color name="text_secondary">#8E8E93</color>
+    <color name="border_gray">#2C2C35</color>
+    <color name="bubble_sent">#B71C1C</color>
+    <color name="bubble_received">#2C2C35</color>
+</resources>

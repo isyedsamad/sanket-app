@@ -1,0 +1,339 @@
+package com.appitor.sankethelp;
+
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.app.ActivityCompat;
+import androidx.core.content.ContextCompat;
+
+import android.Manifest;
+import android.content.BroadcastReceiver;
+import android.content.Context;
+import android.content.Intent;
+import android.content.IntentFilter;
+import android.content.SharedPreferences;
+import android.content.pm.PackageManager;
+import android.os.Build;
+import android.os.Bundle;
+import android.view.View;
+import android.widget.Button;
+import android.widget.EditText;
+import android.widget.TextView;
+import android.widget.Toast;
+
+import com.google.android.gms.location.FusedLocationProviderClient;
+import com.google.android.gms.location.LocationServices;
+import com.google.android.gms.nearby.Nearby;
+import com.google.android.gms.nearby.connection.ConnectionsClient;
+
+import org.json.JSONObject;
+
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.List;
+
+import android.animation.AnimatorSet;
+import android.animation.ObjectAnimator;
+import android.animation.ValueAnimator;
+
+public class SOSActivity extends AppCompatActivity {
+    private ConnectionsClient connectionsClient;
+    private static final int REQUEST_LOCATION_PERMISSION = 100;
+    private FusedLocationProviderClient fusedLocationClient;
+    private Double currentLat = 0.0, currentLon = 0.0;
+    private EditText messageInput;
+    private Button startSOSBtn;
+    private Button stopSOSBtn;
+    private TextView statusText;
+    private TextView locationText;
+    private boolean isAdvertising = false;
+    private BroadcastReceiver receiver;
+
+    private View tagRescue;
+    private View tagFood;
+    private View tagMedical;
+    private View tagFire;
+
+    private boolean isRescueSelected = false;
+    private boolean isFoodSelected = false;
+    private boolean isMedicalSelected = false;
+    private boolean isFireSelected = false;
+
+    private View pulseCircle1;
+    private View pulseCircle2;
+    private View pulseCircle3;
+    private AnimatorSet pulseAnimatorSet;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_sos);
+        connectionsClient = Nearby.getConnectionsClient(this);
+        fusedLocationClient = LocationServices.getFusedLocationProviderClient(this);
+        getLocation();
+
+        messageInput = findViewById(R.id.messageInput);
+        startSOSBtn = findViewById(R.id.startSOSBtn);
+        stopSOSBtn = findViewById(R.id.stopSOSBtn);
+        statusText = findViewById(R.id.statusText);
+        locationText = findViewById(R.id.locationText);
+        locationText.setText("Location: " + currentLat + ", " + currentLon);
+
+        tagRescue = findViewById(R.id.tagRescue);
+        tagFood = findViewById(R.id.tagFood);
+        tagMedical = findViewById(R.id.tagMedical);
+        tagFire = findViewById(R.id.tagFire);
+
+        tagRescue.setOnClickListener(v -> {
+            isRescueSelected = !isRescueSelected;
+            tagRescue.setBackgroundResource(isRescueSelected ? R.drawable.tag_selected_bg : R.drawable.tag_unselected_bg);
+        });
+
+        tagFood.setOnClickListener(v -> {
+            isFoodSelected = !isFoodSelected;
+            tagFood.setBackgroundResource(isFoodSelected ? R.drawable.tag_selected_bg : R.drawable.tag_unselected_bg);
+        });
+
+        tagMedical.setOnClickListener(v -> {
+            isMedicalSelected = !isMedicalSelected;
+            tagMedical.setBackgroundResource(isMedicalSelected ? R.drawable.tag_selected_bg : R.drawable.tag_unselected_bg);
+        });
+
+        tagFire.setOnClickListener(v -> {
+            isFireSelected = !isFireSelected;
+            tagFire.setBackgroundResource(isFireSelected ? R.drawable.tag_selected_bg : R.drawable.tag_unselected_bg);
+        });
+
+        pulseCircle1 = findViewById(R.id.pulseCircle1);
+        pulseCircle2 = findViewById(R.id.pulseCircle2);
+        pulseCircle3 = findViewById(R.id.pulseCircle3);
+
+        RelayManager.getInstance().init(connectionsClient);
+        requestNearbyPermissions();
+
+        startSOSBtn.setOnClickListener(v -> {
+            if (!isAdvertising) startAdvertising();
+            else sendMessageToAll();
+        });
+
+        ObjectAnimator btnPulseX = ObjectAnimator.ofFloat(startSOSBtn, "scaleX", 1.0f, 1.06f);
+        btnPulseX.setRepeatCount(ValueAnimator.INFINITE);
+        btnPulseX.setRepeatMode(ValueAnimator.REVERSE);
+        ObjectAnimator btnPulseY = ObjectAnimator.ofFloat(startSOSBtn, "scaleY", 1.0f, 1.06f);
+        btnPulseY.setRepeatCount(ValueAnimator.INFINITE);
+        btnPulseY.setRepeatMode(ValueAnimator.REVERSE);
+        AnimatorSet btnBreathing = new AnimatorSet();
+        btnBreathing.playTogether(btnPulseX, btnPulseY);
+        btnBreathing.setDuration(1200);
+        btnBreathing.start();
+
+        stopSOSBtn.setOnClickListener(v -> stopAdvertising());
+
+        receiver = new BroadcastReceiver() {
+            @Override
+            public void onReceive(Context context, Intent intent) {
+                if (SanketService.ENDPOINT_UPDATED_ACTION.equals(intent.getAction())) {
+                    runOnUiThread(() -> {
+                        int count = RelayManager.getInstance().getActiveEndpointsCount();
+                        statusText.setText("Connected / जुड़े हुए: " + count + " user(s)");
+                    });
+                }
+            }
+        };
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            registerReceiver(receiver, new IntentFilter(SanketService.ENDPOINT_UPDATED_ACTION), RECEIVER_EXPORTED);
+        } else {
+            registerReceiver(receiver, new IntentFilter(SanketService.ENDPOINT_UPDATED_ACTION));
+        }
+
+        int count = RelayManager.getInstance().getActiveEndpointsCount();
+        if (count > 0) {
+            statusText.setText("Connected / जुड़े हुए: " + count + " user(s)");
+        }
+    }
+
+    private void getLocation() {
+        if (ActivityCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
+            ActivityCompat.requestPermissions(this,
+                    new String[]{Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION},
+                    REQUEST_LOCATION_PERMISSION);
+            return;
+        }
+
+        fusedLocationClient.getLastLocation()
+                .addOnSuccessListener(location -> {
+                    if (location != null) {
+                        currentLat = location.getLatitude();
+                        currentLon = location.getLongitude();
+                        locationText.setText("Location / स्थान: " + currentLat + ", " + currentLon);
+                    }
+                })
+                .addOnFailureListener(e ->
+                        Toast.makeText(this, "Failed to get location: " + e.getMessage(), Toast.LENGTH_SHORT).show());
+    }
+
+    private void requestNearbyPermissions() {
+        List<String> permissions = new ArrayList<>();
+        permissions.add(Manifest.permission.ACCESS_FINE_LOCATION);
+        permissions.add(Manifest.permission.ACCESS_COARSE_LOCATION);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            permissions.add(Manifest.permission.BLUETOOTH_SCAN);
+            permissions.add(Manifest.permission.BLUETOOTH_ADVERTISE);
+            permissions.add(Manifest.permission.BLUETOOTH_CONNECT);
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            permissions.add(Manifest.permission.NEARBY_WIFI_DEVICES);
+            permissions.add(Manifest.permission.POST_NOTIFICATIONS);
+        }
+        ActivityCompat.requestPermissions(this, permissions.toArray(new String[0]), 1);
+    }
+
+    private void startPulseAnimation() {
+        if (pulseAnimatorSet != null) {
+            pulseAnimatorSet.cancel();
+        }
+
+        pulseCircle1.setVisibility(View.VISIBLE);
+        pulseCircle2.setVisibility(View.VISIBLE);
+        pulseCircle3.setVisibility(View.VISIBLE);
+
+        AnimatorSet set1 = createPulseAnimator(pulseCircle1, 0);
+        AnimatorSet set2 = createPulseAnimator(pulseCircle2, 1000);
+        AnimatorSet set3 = createPulseAnimator(pulseCircle3, 2000);
+
+        pulseAnimatorSet = new AnimatorSet();
+        pulseAnimatorSet.playTogether(set1, set2, set3);
+        pulseAnimatorSet.start();
+    }
+
+    private AnimatorSet createPulseAnimator(View view, long delay) {
+        ObjectAnimator scaleX = ObjectAnimator.ofFloat(view, "scaleX", 1f, 1.8f);
+        scaleX.setRepeatCount(ValueAnimator.INFINITE);
+        scaleX.setRepeatMode(ValueAnimator.RESTART);
+
+        ObjectAnimator scaleY = ObjectAnimator.ofFloat(view, "scaleY", 1f, 1.8f);
+        scaleY.setRepeatCount(ValueAnimator.INFINITE);
+        scaleY.setRepeatMode(ValueAnimator.RESTART);
+
+        ObjectAnimator alpha = ObjectAnimator.ofFloat(view, "alpha", 1f, 0f);
+        alpha.setRepeatCount(ValueAnimator.INFINITE);
+        alpha.setRepeatMode(ValueAnimator.RESTART);
+
+        AnimatorSet set = new AnimatorSet();
+        set.playTogether(scaleX, scaleY, alpha);
+        set.setDuration(3000);
+        set.setStartDelay(delay);
+        return set;
+    }
+
+    private void stopPulseAnimation() {
+        if (pulseAnimatorSet != null) {
+            pulseAnimatorSet.cancel();
+        }
+        pulseCircle1.setVisibility(View.INVISIBLE);
+        pulseCircle2.setVisibility(View.INVISIBLE);
+        pulseCircle3.setVisibility(View.INVISIBLE);
+    }
+
+    private void startAdvertising() {
+        String msg = messageInput.getText().toString().trim();
+        if (msg.isEmpty()) {
+            msg = "Help Needed!";
+        }
+        if (msg.length() > 30) {
+            msg = msg.substring(0, 30);
+        }
+        String modelName = Build.MODEL;
+        if (modelName.length() > 10) {
+            modelName = modelName.substring(0, 10);
+        }
+        try {
+            StringBuilder sb = new StringBuilder();
+            if (isRescueSelected) sb.append("res,");
+            if (isFoodSelected) sb.append("fod,");
+            if (isMedicalSelected) sb.append("med,");
+            if (isFireSelected) sb.append("fir,");
+            String tagsString = sb.toString();
+            if (tagsString.endsWith(",")) {
+                tagsString = tagsString.substring(0, tagsString.length() - 1);
+            }
+
+            JSONObject json = new JSONObject();
+            json.put("n", modelName);
+            json.put("m", msg);
+            json.put("lat", currentLat);
+            json.put("lon", currentLon);
+            json.put("id", String.valueOf(1000 + new java.util.Random().nextInt(9000)));
+            json.put("t", System.currentTimeMillis() / 1000);
+            json.put("ttl", 4);
+            json.put("tg", tagsString);
+
+            Intent serviceIntent = new Intent(this, SanketService.class);
+            serviceIntent.setAction(SanketService.ACTION_START_ADVERTISING);
+            serviceIntent.putExtra("advertising_json", json.toString());
+            ContextCompat.startForegroundService(this, serviceIntent);
+
+            isAdvertising = true;
+            // startSOSBtn.setText("SEND MSG / संदेश भेजें");
+            startSOSBtn.setText("Sending...");
+            stopSOSBtn.setVisibility(View.VISIBLE);
+            statusText.setText("SOS Active 🚨 Waiting... / सक्रिय 🚨 प्रतीक्षा जारी...");
+            startPulseAnimation();
+        } catch (Exception e) {
+            Toast.makeText(this, "JSON Error: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    private void stopAdvertising() {
+        Intent serviceIntent = new Intent(this, SanketService.class);
+        serviceIntent.setAction(SanketService.ACTION_STOP_ADVERTISING);
+        startService(serviceIntent);
+
+        isAdvertising = false;
+        startSOSBtn.setText("START SOS / शुरू करें");
+        stopSOSBtn.setVisibility(View.GONE);
+        statusText.setText("Status: Idle / स्थिति: निष्क्रिय");
+        stopPulseAnimation();
+    }
+
+    private String craftMessageJson(String text) {
+        try {
+            JSONObject obj = new JSONObject();
+            obj.put("id", java.util.UUID.randomUUID().toString());
+            obj.put("n", android.os.Build.MODEL);
+            obj.put("m", text);
+            obj.put("t", System.currentTimeMillis());
+            obj.put("ttl", 4);
+            return obj.toString();
+        } catch (Exception e) {
+            return "";
+        }
+    }
+
+    private void sendMessageToAll() {
+        String msg = messageInput.getText().toString().trim();
+        if (msg.isEmpty()) {
+            Toast.makeText(this, "Enter a message!", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        String json = craftMessageJson(msg);
+        RelayManager.getInstance().sendMessageToAll(json);
+        Toast.makeText(this, "Message sent to all connected users!", Toast.LENGTH_SHORT).show();
+    }
+
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        if (receiver != null) {
+            unregisterReceiver(receiver);
+        }
+        SharedPreferences prefs = getSharedPreferences("sanket_prefs", MODE_PRIVATE);
+        if (!prefs.getBoolean("pref_background_scan", false) && !isChangingConfigurations()) {
+            Intent serviceIntent = new Intent(this, SanketService.class);
+            serviceIntent.setAction(SanketService.ACTION_STOP_ADVERTISING);
+            startService(serviceIntent);
+            stopService(serviceIntent);
+            stopPulseAnimation();
+        }
+    }
+}
