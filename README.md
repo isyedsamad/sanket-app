@@ -2,7 +2,7 @@
 
 <p align="center">
   <b>Offline mesh-based communication system powered by Google Nearby Connections API</b><br>
-  <i>Built to communicate without cellular network or internet—peer-to-peer mesh networking for real-time disaster alerts.</i>
+  <i>Completely offline peer-to-peer mesh communication for real-time disaster communication.</i>
 </p>
 
 <p align="center">
