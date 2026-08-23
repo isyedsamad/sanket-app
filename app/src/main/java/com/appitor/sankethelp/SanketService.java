@@ -34,6 +34,7 @@ public class SanketService extends Service {
     public static final String ACTION_START_ADVERTISING = "com.appitor.sankethelp.ACTION_START_ADVERTISING";
     public static final String ACTION_STOP_ADVERTISING = "com.appitor.sankethelp.ACTION_STOP_ADVERTISING";
     public static final String ACTION_DISABLE_BACKGROUND_SCAN = "com.appitor.sankethelp.ACTION_DISABLE_BACKGROUND_SCAN";
+    public static final String ACTION_TRIGGER_DEMO_ALERTS = "com.appitor.sankethelp.TRIGGER_DEMO_ALERTS";
     public static final String ENDPOINT_UPDATED_ACTION = "com.appitor.sankethelp.ENDPOINT_UPDATED";
 
     private static final String CHANNEL_SERVICE_ID = "sanket_service_channel";
@@ -47,9 +48,11 @@ public class SanketService extends Service {
     private Vibrator vibrator;
     private PowerManager.WakeLock wakeLock;
     private boolean isVibrating = false;
+    private android.media.MediaPlayer alarmPlayer;
     private boolean isDiscovering = false;
     private boolean isAdvertising = false;
     private String advertisingJson = "";
+    private String fullMetadataJson = "";
 
     @Override
     public void onCreate() {
@@ -76,11 +79,14 @@ public class SanketService extends Service {
                 startDiscovery();
             } else if (ACTION_START_ADVERTISING.equals(action)) {
                 advertisingJson = intent.getStringExtra("advertising_json");
+                fullMetadataJson = intent.getStringExtra("full_metadata_json");
                 startAdvertising();
             } else if (ACTION_STOP_ADVERTISING.equals(action)) {
                 stopAdvertising();
             } else if (ACTION_DISABLE_BACKGROUND_SCAN.equals(action)) {
                 disableBackgroundScanOption();
+            } else if (ACTION_TRIGGER_DEMO_ALERTS.equals(action)) {
+                triggerDemoAlerts();
             }
         } else {
             SharedPreferences prefs = getSharedPreferences("sanket_prefs", MODE_PRIVATE);
@@ -106,11 +112,41 @@ public class SanketService extends Service {
                 .addOnFailureListener(e -> Toast.makeText(SanketService.this, "Scan Failed: " + e.getMessage(), Toast.LENGTH_LONG).show());
     }
 
+    private void triggerDemoAlerts() {
+        new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() -> {
+            boolean exists = false;
+            for (DiscoveredEndpoint ep : discoveredEndpoints) {
+                if ("demo_sos_1".equals(ep.endpointId)) {
+                    exists = true;
+                    break;
+                }
+            }
+            if (!exists) {
+                DiscoveredEndpoint demo1 = new DiscoveredEndpoint("demo_sos_1", "Pixel 6", "SOS: Trapped under collapse in Sector 3.", 45.291, -122.384, "r", false);
+                DiscoveredEndpoint demo2 = new DiscoveredEndpoint("demo_sos_2", "Samsung S21", "Requesting emergency rations at camp A.", 45.295, -122.380, "f", false);
+                DiscoveredEndpoint demo3 = new DiscoveredEndpoint("demo_sos_3", "iPhone 13", "SOS: Structural fire spreading, need assistance.", 45.286, -122.392, "a", false);
+                DiscoveredEndpoint demo4 = new DiscoveredEndpoint("demo_sos_4", "Nokia G20", "Injured survivor needs medical support.", 45.298, -122.386, "m", false);
+                DiscoveredEndpoint demo5 = new DiscoveredEndpoint("demo_sos_5", "Police Stn", "RESTRICTED: NGO team dispatched to sector 7G.", 45.288, -122.390, "r", true);
+
+                discoveredEndpoints.add(demo1);
+                discoveredEndpoints.add(demo2);
+                discoveredEndpoints.add(demo3);
+                discoveredEndpoints.add(demo4);
+                discoveredEndpoints.add(demo5);
+
+                sendBroadcast(new Intent(ENDPOINT_UPDATED_ACTION));
+                triggerAlertNotification("Sanket Mesh", "5 Emergency alerts detected in range!");
+            }
+        }, 7000);
+    }
+
     private void startAdvertising() {
         if (advertisingJson == null || advertisingJson.isEmpty()) return;
         if (isAdvertising) {
             connectionsClient.stopAdvertising();
         }
+        connectionsClient.stopDiscovery();
+        isDiscovering = false;
         AdvertisingOptions options = new AdvertisingOptions.Builder().setStrategy(Strategy.P2P_CLUSTER).build();
         connectionsClient.startAdvertising(advertisingJson, getPackageName(), connectionLifecycleCallback, options)
                 .addOnSuccessListener(unused -> isAdvertising = true)
@@ -120,18 +156,59 @@ public class SanketService extends Service {
     private void stopAdvertising() {
         connectionsClient.stopAdvertising();
         isAdvertising = false;
+        startDiscovery();
     }
 
     private final EndpointDiscoveryCallback discoveryCallback = new EndpointDiscoveryCallback() {
         @Override
         public void onEndpointFound(@NonNull String endpointId, @NonNull DiscoveredEndpointInfo info) {
             try {
-                JSONObject obj = new JSONObject(info.getEndpointName());
-                String name = obj.optString("n", "Unknown");
-                String msg = obj.optString("m", "No message");
-                Double lat = obj.has("lat") && !obj.isNull("lat") ? obj.getDouble("lat") : 0.0;
-                Double lon = obj.has("lon") && !obj.isNull("lon") ? obj.getDouble("lon") : 0.0;
-                String tags = obj.optString("tg", "");
+                String rawName = info.getEndpointName();
+                String name, msg, tags, di;
+                double lat, lon;
+                boolean isNgoPoliceOnly;
+
+                if (rawName != null && rawName.contains(",") && !rawName.startsWith("{")) {
+                    String[] parts = rawName.split(",");
+                    di = parts.length > 0 ? parts[0] : "";
+                    isNgoPoliceOnly = parts.length > 1 && parts[1].equals("1");
+                    name = parts.length > 2 ? parts[2] : "Unknown";
+                    msg = "Connecting to fetch details...";
+                    lat = 0.0;
+                    lon = 0.0;
+                    tags = "";
+                } else {
+                    if (rawName != null && rawName.length() == 31) {
+                        di = rawName.substring(0, 4);
+                        isNgoPoliceOnly = rawName.substring(4, 5).equals("1");
+                        tags = rawName.substring(5, 6);
+                        if (tags.equals("x")) tags = "";
+
+                        int latVal = Integer.parseInt(rawName.substring(6, 12));
+                        int lonVal = Integer.parseInt(rawName.substring(12, 18));
+                        lat = (latVal / 1000.0) - 90.0;
+                        lon = (lonVal / 1000.0) - 180.0;
+
+                        name = rawName.substring(18, 24).trim();
+                        msg = rawName.substring(24, 31).trim();
+                    } else {
+                        JSONObject obj = new JSONObject(rawName);
+                        di = obj.optString("di", "");
+                        name = obj.optString("n", "Unknown");
+                        msg = obj.optString("m", "No message");
+                        lat = obj.has("lat") && !obj.isNull("lat") ? obj.getDouble("lat") : 0.0;
+                        lon = obj.has("lon") && !obj.isNull("lon") ? obj.getDouble("lon") : 0.0;
+                        tags = obj.optString("tg", "");
+                        int np = obj.optInt("np", 0);
+                        isNgoPoliceOnly = (np == 1);
+                    }
+                }
+
+                SharedPreferences prefs = getSharedPreferences("sanket_prefs", MODE_PRIVATE);
+                String localDeviceId = prefs.getString("device_id", "");
+                if (!localDeviceId.isEmpty() && !di.isEmpty() && localDeviceId.startsWith(di)) {
+                    return;
+                }
 
                 boolean exists = false;
                 for (DiscoveredEndpoint ep : discoveredEndpoints) {
@@ -141,15 +218,24 @@ public class SanketService extends Service {
                         ep.latitude = lat;
                         ep.longitude = lon;
                         ep.tags = tags;
+                        ep.isNgoPoliceOnly = isNgoPoliceOnly;
                         exists = true;
                         break;
                     }
                 }
                 if (!exists) {
-                    discoveredEndpoints.add(new DiscoveredEndpoint(endpointId, name, msg, lat, lon, tags));
+                    discoveredEndpoints.add(new DiscoveredEndpoint(endpointId, name, msg, lat, lon, tags, isNgoPoliceOnly));
                 }
 
-                triggerAlertNotification(name, msg);
+                sendBroadcast(new Intent(ENDPOINT_UPDATED_ACTION));
+
+                if (rawName != null && rawName.contains(",") && !rawName.startsWith("{")) {
+                    connectionsClient.requestConnection(android.os.Build.MODEL, endpointId, connectionLifecycleCallback);
+                } else {
+                    if (!isNgoPoliceOnly || prefs.getBoolean("pref_ngo_police_mode", false)) {
+                        triggerAlertNotification(name, msg);
+                    }
+                }
             } catch (Exception e) {
                 String rawName = info.getEndpointName();
                 String displayName = "Emergency Alert";
@@ -200,6 +286,9 @@ public class SanketService extends Service {
             if (result.getStatus().isSuccess()) {
                 RelayManager.getInstance().addEndpoint(endpointId);
                 sendBroadcast(new Intent(ENDPOINT_UPDATED_ACTION));
+                if (isAdvertising && fullMetadataJson != null && !fullMetadataJson.isEmpty()) {
+                    connectionsClient.sendPayload(endpointId, Payload.fromBytes(fullMetadataJson.getBytes(StandardCharsets.UTF_8)));
+                }
             }
         }
 
@@ -215,6 +304,36 @@ public class SanketService extends Service {
         public void onPayloadReceived(@NonNull String endpointId, @NonNull Payload payload) {
             if (payload.asBytes() != null) {
                 String json = new String(payload.asBytes(), StandardCharsets.UTF_8);
+                try {
+                    JSONObject obj = new JSONObject(json);
+                    if ("meta".equals(obj.optString("type"))) {
+                        String name = obj.optString("n", "Unknown");
+                        String msg = obj.optString("m", "No message");
+                        double lat = obj.optDouble("lat", 0.0);
+                        double lon = obj.optDouble("lon", 0.0);
+                        String tags = obj.optString("tg", "");
+                        boolean isNgo = obj.optInt("np", 0) == 1;
+
+                        for (DiscoveredEndpoint ep : discoveredEndpoints) {
+                            if (ep.endpointId.equals(endpointId)) {
+                                ep.endpointName = name;
+                                ep.message = msg;
+                                ep.latitude = lat;
+                                ep.longitude = lon;
+                                ep.tags = tags;
+                                ep.isNgoPoliceOnly = isNgo;
+                                break;
+                            }
+                        }
+                        sendBroadcast(new Intent(ENDPOINT_UPDATED_ACTION));
+
+                        SharedPreferences prefs = getSharedPreferences("sanket_prefs", MODE_PRIVATE);
+                        if (!isNgo || prefs.getBoolean("pref_ngo_police_mode", false)) {
+                            triggerAlertNotification(name, msg);
+                        }
+                        return;
+                    }
+                } catch (Exception ignored) {}
                 RelayManager.getInstance().processMessage(json, endpointId);
             }
         }
@@ -226,6 +345,7 @@ public class SanketService extends Service {
 
     private void triggerAlertNotification(String sender, String message) {
         startContinuousVibration();
+        playAlarmSound();
 
         Intent intent = new Intent(this, HomeActivity.class);
         PendingIntent contentIntent = PendingIntent.getActivity(this, 0, intent, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
@@ -271,9 +391,50 @@ public class SanketService extends Service {
             vibrator.cancel();
         }
         isVibrating = false;
+        stopAlarmSound();
         NotificationManager manager = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
         if (manager != null) {
             manager.cancel(ALERT_NOTIFICATION_ID);
+        }
+    }
+
+    private void playAlarmSound() {
+        android.media.AudioManager audioManager = (android.media.AudioManager) getSystemService(Context.AUDIO_SERVICE);
+        if (audioManager != null) {
+            int maxVolume = audioManager.getStreamMaxVolume(android.media.AudioManager.STREAM_ALARM);
+            audioManager.setStreamVolume(android.media.AudioManager.STREAM_ALARM, maxVolume, 0);
+        }
+
+        if (alarmPlayer == null) {
+            android.net.Uri alertUri = android.media.RingtoneManager.getDefaultUri(android.media.RingtoneManager.TYPE_ALARM);
+            if (alertUri == null) {
+                alertUri = android.media.RingtoneManager.getDefaultUri(android.media.RingtoneManager.TYPE_RINGTONE);
+            }
+            try {
+                alarmPlayer = new android.media.MediaPlayer();
+                alarmPlayer.setDataSource(getApplicationContext(), alertUri);
+                alarmPlayer.setAudioStreamType(android.media.AudioManager.STREAM_ALARM);
+                alarmPlayer.setLooping(true);
+                alarmPlayer.prepare();
+            } catch (Exception e) {
+                alarmPlayer = null;
+            }
+        }
+
+        if (alarmPlayer != null && !alarmPlayer.isPlaying()) {
+            alarmPlayer.start();
+        }
+    }
+
+    private void stopAlarmSound() {
+        if (alarmPlayer != null) {
+            try {
+                if (alarmPlayer.isPlaying()) {
+                    alarmPlayer.stop();
+                }
+                alarmPlayer.release();
+            } catch (Exception ignored) {}
+            alarmPlayer = null;
         }
     }
 

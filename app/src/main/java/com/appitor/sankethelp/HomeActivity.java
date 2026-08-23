@@ -52,7 +52,7 @@ public class HomeActivity extends AppCompatActivity {
         discoveredList.setAdapter(adapter);
         discoveredList.setEmptyView(findViewById(R.id.emptyView));
 
-        RelayManager.getInstance().setListener(newCount -> runOnUiThread(() -> relayCountTv.setText("Relayed Messages : " + newCount)));
+        RelayManager.getInstance().setListener(newCount -> runOnUiThread(() -> relayCountTv.setText("Total Relayed Messages : " + newCount)));
 
         findViewById(R.id.sosBtn).setOnClickListener(v -> {
             Intent i = new Intent(HomeActivity.this, SOSActivity.class);
@@ -69,11 +69,7 @@ public class HomeActivity extends AppCompatActivity {
             @Override
             public void onReceive(Context context, Intent intent) {
                 if (SanketService.ENDPOINT_UPDATED_ACTION.equals(intent.getAction())) {
-                    runOnUiThread(() -> {
-                        endpoints.clear();
-                        endpoints.addAll(SanketService.discoveredEndpoints);
-                        adapter.notifyDataSetChanged();
-                    });
+                    runOnUiThread(() -> updateEndpointsList());
                 }
             }
         };
@@ -91,12 +87,22 @@ public class HomeActivity extends AppCompatActivity {
         }
     }
 
+    private void updateEndpointsList() {
+        endpoints.clear();
+        android.content.SharedPreferences prefs = getSharedPreferences("sanket_prefs", MODE_PRIVATE);
+        boolean isNgoEnabled = prefs.getBoolean("pref_ngo_police_mode", false);
+        for (DiscoveredEndpoint ep : SanketService.discoveredEndpoints) {
+            if (!ep.isNgoPoliceOnly || isNgoEnabled) {
+                endpoints.add(ep);
+            }
+        }
+        adapter.notifyDataSetChanged();
+    }
+
     @Override
     protected void onResume() {
         super.onResume();
-        endpoints.clear();
-        endpoints.addAll(SanketService.discoveredEndpoints);
-        adapter.notifyDataSetChanged();
+        updateEndpointsList();
     }
 
     @Override

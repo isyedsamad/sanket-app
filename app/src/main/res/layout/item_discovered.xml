@@ -3,138 +3,206 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:background="@drawable/card_background"
-    android:orientation="vertical"
-    android:padding="16dp"
-    android:layout_marginBottom="8dp">
+    android:orientation="horizontal"
+    android:layout_marginBottom="10dp"
+    android:clipChildren="true">
 
-    <RelativeLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content">
-
-        <TextView
-            android:id="@+id/deviceName"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Device Model"
-            android:textColor="@color/text_primary"
-            android:textSize="16sp"
-            android:textStyle="bold" />
-
-        <TextView
-            android:id="@+id/deviceLocation"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_alignParentEnd="true"
-            android:layout_alignBaseline="@id/deviceName"
-            android:text="Lat: 0.0, Lon: 0.0"
-            android:textColor="@color/text_secondary"
-            android:textSize="11sp" />
-
-    </RelativeLayout>
-
-    <TextView
-        android:id="@+id/deviceMsg"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        android:text="SOS: Help Needed!"
-        android:textColor="@color/accent_coral"
-        android:textSize="18sp"
-        android:textStyle="bold" />
+    <View
+        android:id="@+id/cardAccentBorder"
+        android:layout_width="5dp"
+        android:layout_height="match_parent"
+        android:background="#FF5252" />
 
     <LinearLayout
-        android:id="@+id/itemTagContainer"
-        android:layout_width="match_parent"
+        android:layout_width="0dp"
+        android:layout_weight="1"
         android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:layout_marginTop="8dp"
-        android:gravity="center_vertical">
+        android:orientation="vertical"
+        android:paddingTop="12dp"
+        android:paddingBottom="12dp"
+        android:paddingLeft="15dp"
+        android:paddingRight="15dp">
+
+        <RelativeLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="4dp">
+
+            <TextView
+                android:id="@+id/cardSeverity"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="CRITICAL"
+                android:textColor="#FF5252"
+                android:textSize="11sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/cardTime"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_alignParentEnd="true"
+                android:text="2 MIN AGO"
+                android:textColor="@color/text_secondary"
+                android:textSize="11sp"
+                android:textStyle="bold" />
+
+        </RelativeLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:layout_marginBottom="2dp">
+
+            <TextView
+                android:id="@+id/deviceName"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Medical Emergency"
+                android:textColor="@color/text_primary"
+                android:textSize="15sp"
+                android:textStyle="bold" />
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:layout_marginStart="6dp">
+
+                <TextView
+                    android:id="@+id/itemTagNgoPoliceOnly"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="4dp"
+                    android:background="@drawable/tag_crimson_bg"
+                    android:paddingHorizontal="6dp"
+                    android:paddingVertical="2dp"
+                    android:text="NGO/POLICE"
+                    android:textColor="#E63946"
+                    android:textSize="9sp"
+                    android:textStyle="bold"
+                    android:visibility="gone" />
+
+                <TextView
+                    android:id="@+id/itemTagRescue"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="4dp"
+                    android:background="@drawable/tag_red_bg"
+                    android:paddingHorizontal="6dp"
+                    android:paddingVertical="2dp"
+                    android:text="RESCUE"
+                    android:textColor="#FF5252"
+                    android:textSize="9sp"
+                    android:textStyle="bold"
+                    android:visibility="gone" />
+
+                <TextView
+                    android:id="@+id/itemTagFood"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="4dp"
+                    android:background="@drawable/tag_lime_bg"
+                    android:paddingHorizontal="6dp"
+                    android:paddingVertical="2dp"
+                    android:text="FOOD"
+                    android:textColor="#C0CA33"
+                    android:textSize="9sp"
+                    android:textStyle="bold"
+                    android:visibility="gone" />
+
+                <TextView
+                    android:id="@+id/itemTagMedical"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="4dp"
+                    android:background="@drawable/tag_lime_bg"
+                    android:paddingHorizontal="6dp"
+                    android:paddingVertical="2dp"
+                    android:text="MEDICAL"
+                    android:textColor="#C0CA33"
+                    android:textSize="9sp"
+                    android:textStyle="bold"
+                    android:visibility="gone" />
+
+                <TextView
+                    android:id="@+id/itemTagFire"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="4dp"
+                    android:background="@drawable/tag_red_bg"
+                    android:paddingHorizontal="6dp"
+                    android:paddingVertical="2dp"
+                    android:text="FIRE"
+                    android:textColor="#FF5252"
+                    android:textSize="9sp"
+                    android:textStyle="bold"
+                    android:visibility="gone" />
+
+            </LinearLayout>
+
+        </LinearLayout>
 
         <TextView
-            android:id="@+id/itemTagRescue"
-            android:layout_width="wrap_content"
+            android:id="@+id/deviceMsg"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="RESCUE / बचाओ"
-            android:textColor="#FF1E27"
-            android:background="@drawable/tag_badge_bg"
-            android:paddingHorizontal="8dp"
-            android:paddingVertical="4dp"
-            android:textSize="11sp"
+            android:text="Responder needed at sector 7G..."
+            android:textColor="@color/text_secondary"
             android:textStyle="bold"
-            android:layout_marginEnd="8dp"
-            android:visibility="gone" />
+            android:textSize="14sp" />
 
-        <TextView
-            android:id="@+id/itemTagFood"
-            android:layout_width="wrap_content"
+        <RelativeLayout
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="FOOD / भोजन"
-            android:textColor="#FF1E27"
-            android:background="@drawable/tag_badge_bg"
-            android:paddingHorizontal="8dp"
-            android:paddingVertical="4dp"
-            android:textSize="11sp"
-            android:textStyle="bold"
-            android:layout_marginEnd="8dp"
-            android:visibility="gone" />
+            android:layout_marginTop="8dp"
+            android:gravity="center_vertical">
 
-        <TextView
-            android:id="@+id/itemTagMedical"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="MEDICAL / चिकित्सा"
-            android:textColor="#FF1E27"
-            android:background="@drawable/tag_badge_bg"
-            android:paddingHorizontal="8dp"
-            android:paddingVertical="4dp"
-            android:textSize="11sp"
-            android:textStyle="bold"
-            android:layout_marginEnd="8dp"
-            android:visibility="gone" />
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:layout_alignParentStart="true"
+                android:layout_centerVertical="true">
 
-        <TextView
-            android:id="@+id/itemTagFire"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="FIRE / आग"
-            android:textColor="#FF1E27"
-            android:background="@drawable/tag_badge_bg"
-            android:paddingHorizontal="8dp"
-            android:paddingVertical="4dp"
-            android:textSize="11sp"
-            android:textStyle="bold"
-            android:layout_marginEnd="8dp"
-            android:visibility="gone" />
+                <ImageView
+                    android:layout_width="15dp"
+                    android:layout_height="15dp"
+                    android:src="@android:drawable/ic_menu_mylocation"
+                    android:tint="#FF5252" />
+
+                <TextView
+                    android:id="@+id/deviceLocation"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="4dp"
+                    android:text="45.291, -122.384"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="12sp"
+                    android:textStyle="bold" />
+
+            </LinearLayout>
+
+            <androidx.appcompat.widget.AppCompatButton
+                android:id="@+id/btnViewMap"
+                android:layout_width="wrap_content"
+                android:layout_height="28dp"
+                android:layout_alignParentEnd="true"
+                android:background="@drawable/map_button_bg"
+                android:minHeight="0dp"
+                android:minWidth="0dp"
+                android:paddingVertical="0dp"
+                android:paddingHorizontal="10dp"
+                android:text="View on Map"
+                android:textColor="#FFFFFF"
+                android:textSize="10sp"
+                android:textStyle="bold" />
+
+        </RelativeLayout>
 
     </LinearLayout>
-
-    <TextView
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="4dp"
-        android:text="Tap card to connect and chat"
-        android:textColor="@color/text_secondary"
-        android:textSize="12sp"
-        android:textStyle="italic" />
-
-    <RelativeLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="12dp">
-
-        <Button
-            android:id="@+id/btnViewMap"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_alignParentEnd="true"
-            android:text="LOCATE"
-            android:textSize="12sp"
-            android:textStyle="bold"
-            android:backgroundTint="@color/accent_crimson"
-            android:textColor="@color/white"
-            android:paddingHorizontal="16dp"
-            android:paddingVertical="8dp" />
-
-    </RelativeLayout>
 
 </LinearLayout>

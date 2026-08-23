@@ -72,7 +72,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="RELAYED MESSAGES / रिले संदेश"
+                android:text="RELAYED MESSAGES"
                 android:textColor="@color/text_secondary"
                 android:textSize="12sp"
                 android:textStyle="bold"
@@ -83,7 +83,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="0"
-                android:textColor="@color/red"
+                android:textColor="@color/accent_crimson"
                 android:textSize="18sp"
                 android:textStyle="bold"
                 android:layout_marginTop="4dp" />
@@ -115,7 +115,7 @@
         android:letterSpacing="0.05"
         android:layout_marginBottom="8dp" />
 
-    <LinearLayout
+    <!-- <LinearLayout
         android:id="@+id/scanIndicator"
         android:layout_alignParentBottom="true"
         android:layout_width="match_parent"
@@ -137,41 +137,43 @@
             android:textColor="@color/text_secondary"
             android:textSize="12sp" />
 
-    </LinearLayout>
+    </LinearLayout> -->
 
     <LinearLayout
         android:id="@+id/emptyView"
         android:layout_below="@id/listHeader"
-        android:layout_above="@id/scanIndicator"
+        android:layout_alignParentBottom="true"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:orientation="vertical"
         android:gravity="center"
+        android:background="@color/bg_midnight"
         android:padding="16dp">
 
-        <ProgressBar
-            android:layout_width="48dp"
-            android:layout_height="48dp"
-            android:indeterminateTint="@color/accent_crimson"
-            android:layout_marginBottom="20dp" />
+        <com.appitor.sankethelp.RadarView
+            android:id="@+id/radarView"
+            android:layout_width="260dp"
+            android:layout_height="260dp"
+            android:layout_gravity="center"
+            android:layout_marginBottom="16dp" />
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="SEARCHING MESH NETWORK..."
-            android:textColor="@color/text_primary"
-            android:textSize="15sp"
+            android:text="SEARCHING SOS ALERTS..."
+            android:textColor="@color/accent_crimson"
+            android:textSize="16sp"
             android:textStyle="bold"
             android:letterSpacing="0.05"
-            android:gravity="center" />
+            android:gravity="center"
+            android:layout_marginBottom="2dp" />
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="मेश नेटवर्क में सक्रिय अलर्ट की खोज की जा रही है..."
+            android:text="नेटवर्क में सक्रिय अलर्ट की खोज की जा रही है..."
             android:textColor="@color/text_secondary"
-            android:textSize="15sp"
-            android:layout_marginTop="4dp"
+            android:textSize="14sp"
             android:gravity="center" />
 
     </LinearLayout>
@@ -179,7 +181,7 @@
     <ListView
         android:id="@+id/discoveredList"
         android:layout_below="@id/listHeader"
-        android:layout_above="@id/scanIndicator"
+        android:layout_alignParentBottom="true"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:divider="@android:color/transparent"

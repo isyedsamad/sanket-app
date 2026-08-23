@@ -56,6 +56,10 @@ public class RelayManager {
         activeEndpoints.add(endpointId);
     }
 
+    public boolean hasEndpoint(String endpointId) {
+        return activeEndpoints.contains(endpointId);
+    }
+
     public void removeEndpoint(String endpointId) {
         activeEndpoints.remove(endpointId);
     }

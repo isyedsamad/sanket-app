@@ -18,6 +18,7 @@ import android.widget.Button;
 import android.widget.EditText;
 import android.widget.TextView;
 import android.widget.Toast;
+import androidx.appcompat.widget.SwitchCompat;
 
 import com.google.android.gms.location.FusedLocationProviderClient;
 import com.google.android.gms.location.LocationServices;
@@ -44,6 +45,7 @@ public class SOSActivity extends AppCompatActivity {
     private Button stopSOSBtn;
     private TextView statusText;
     private TextView locationText;
+    private SwitchCompat ngoPoliceOnlySwitch;
     private boolean isAdvertising = false;
     private BroadcastReceiver receiver;
 
@@ -75,6 +77,18 @@ public class SOSActivity extends AppCompatActivity {
         stopSOSBtn = findViewById(R.id.stopSOSBtn);
         statusText = findViewById(R.id.statusText);
         locationText = findViewById(R.id.locationText);
+        ngoPoliceOnlySwitch = findViewById(R.id.ngoPoliceOnlySwitch);
+        ngoPoliceOnlySwitch.setThumbTintList(android.content.res.ColorStateList.valueOf(android.graphics.Color.parseColor("#F44336")));
+        ngoPoliceOnlySwitch.setTrackTintList(android.content.res.ColorStateList.valueOf(android.graphics.Color.parseColor("#E57373")));
+        ngoPoliceOnlySwitch.setOnCheckedChangeListener((buttonView, isChecked) -> {
+            if (isChecked) {
+                ngoPoliceOnlySwitch.setThumbTintList(android.content.res.ColorStateList.valueOf(android.graphics.Color.parseColor("#4CAF50")));
+                ngoPoliceOnlySwitch.setTrackTintList(android.content.res.ColorStateList.valueOf(android.graphics.Color.parseColor("#81C784")));
+            } else {
+                ngoPoliceOnlySwitch.setThumbTintList(android.content.res.ColorStateList.valueOf(android.graphics.Color.parseColor("#F44336")));
+                ngoPoliceOnlySwitch.setTrackTintList(android.content.res.ColorStateList.valueOf(android.graphics.Color.parseColor("#E57373")));
+            }
+        });
         locationText.setText("Location: " + currentLat + ", " + currentLon);
 
         tagRescue = findViewById(R.id.tagRescue);
@@ -247,39 +261,54 @@ public class SOSActivity extends AppCompatActivity {
             modelName = modelName.substring(0, 10);
         }
         try {
+            SharedPreferences prefs = getSharedPreferences("sanket_prefs", MODE_PRIVATE);
+            String deviceId = prefs.getString("device_id", "");
+            if (deviceId.isEmpty()) {
+                deviceId = java.util.UUID.randomUUID().toString().substring(0, 8);
+                prefs.edit().putString("device_id", deviceId).apply();
+            }
+
+            String di = deviceId.substring(0, 4);
+            String np = ngoPoliceOnlySwitch.isChecked() ? "1" : "0";
+            String shortModel = modelName.trim();
+            if (shortModel.length() > 10) {
+                shortModel = shortModel.substring(0, 10);
+            }
+            String advertisingName = di + "," + np + "," + shortModel;
+
             StringBuilder sb = new StringBuilder();
-            if (isRescueSelected) sb.append("res,");
-            if (isFoodSelected) sb.append("fod,");
-            if (isMedicalSelected) sb.append("med,");
-            if (isFireSelected) sb.append("fir,");
+            if (isRescueSelected) sb.append("r,");
+            if (isFoodSelected) sb.append("f,");
+            if (isMedicalSelected) sb.append("m,");
+            if (isFireSelected) sb.append("a,");
             String tagsString = sb.toString();
             if (tagsString.endsWith(",")) {
                 tagsString = tagsString.substring(0, tagsString.length() - 1);
             }
 
-            JSONObject json = new JSONObject();
-            json.put("n", modelName);
-            json.put("m", msg);
-            json.put("lat", currentLat);
-            json.put("lon", currentLon);
-            json.put("id", String.valueOf(1000 + new java.util.Random().nextInt(9000)));
-            json.put("t", System.currentTimeMillis() / 1000);
-            json.put("ttl", 4);
-            json.put("tg", tagsString);
+            JSONObject meta = new JSONObject();
+            meta.put("type", "meta");
+            meta.put("di", deviceId);
+            meta.put("n", modelName);
+            meta.put("m", msg);
+            meta.put("lat", currentLat);
+            meta.put("lon", currentLon);
+            meta.put("tg", tagsString);
+            meta.put("np", ngoPoliceOnlySwitch.isChecked() ? 1 : 0);
 
             Intent serviceIntent = new Intent(this, SanketService.class);
             serviceIntent.setAction(SanketService.ACTION_START_ADVERTISING);
-            serviceIntent.putExtra("advertising_json", json.toString());
+            serviceIntent.putExtra("advertising_json", advertisingName);
+            serviceIntent.putExtra("full_metadata_json", meta.toString());
             ContextCompat.startForegroundService(this, serviceIntent);
 
             isAdvertising = true;
-            // startSOSBtn.setText("SEND MSG / संदेश भेजें");
             startSOSBtn.setText("Sending...");
             stopSOSBtn.setVisibility(View.VISIBLE);
             statusText.setText("SOS Active 🚨 Waiting... / सक्रिय 🚨 प्रतीक्षा जारी...");
             startPulseAnimation();
         } catch (Exception e) {
-            Toast.makeText(this, "JSON Error: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, "Error: " + e.getMessage(), Toast.LENGTH_SHORT).show();
         }
     }
 

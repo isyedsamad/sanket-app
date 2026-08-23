@@ -6,12 +6,13 @@
         <item name="android:statusBarColor">@color/bg_midnight</item>
         <item name="android:windowBackground">@color/bg_midnight</item>
         <item name="materialButtonStyle">@style/PremiumRedButton</item>
+        <item name="android:windowLightStatusBar">true</item>
     </style>
 
     <style name="PremiumRedButton" parent="Widget.MaterialComponents.Button">
         <item name="android:backgroundTint">@color/accent_crimson</item>
         <item name="android:textColor">@color/text_primary</item>
-        <item name="cornerRadius">24dp</item>
+        <item name="cornerRadius">18dp</item>
         <item name="android:paddingTop">12dp</item>
         <item name="android:paddingBottom">12dp</item>
         <item name="android:textSize">16sp</item>

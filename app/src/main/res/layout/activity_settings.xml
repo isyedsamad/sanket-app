@@ -71,7 +71,132 @@
     </LinearLayout>
 
     <LinearLayout
+        android:id="@+id/ngoCard"
         android:layout_below="@id/scanCard"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:background="@drawable/card_background"
+        android:orientation="vertical"
+        android:padding="16dp">
+
+        <RelativeLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content">
+
+            <TextView
+                android:id="@+id/ngoLabel"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="NGO/Police Mode / एनजीओ, पुलिस मोड"
+                android:textColor="@color/text_primary"
+                android:textSize="16sp"
+                android:textStyle="bold" />
+
+            <androidx.appcompat.widget.SwitchCompat
+                android:id="@+id/ngoModeSwitch"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_alignParentEnd="true"
+                android:layout_centerVertical="true" />
+
+            <TextView
+                android:layout_below="@id/ngoLabel"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:layout_toStartOf="@id/ngoModeSwitch"
+                android:text="Allows viewing NGO and Police restricted alerts on this device.\nइस डिवाइस पर एनजीओ और पुलिस प्रतिबंधित अलर्ट देखने की अनुमति देता है।"
+                android:textColor="@color/text_secondary"
+                android:textSize="12sp" />
+
+        </RelativeLayout>
+
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/lightModeCard"
+        android:layout_below="@id/ngoCard"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:background="@drawable/card_background"
+        android:orientation="vertical"
+        android:padding="16dp">
+
+        <RelativeLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content">
+
+            <TextView
+                android:id="@+id/lightModeLabel"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Light Mode / लाइट मोड"
+                android:textColor="@color/text_primary"
+                android:textSize="16sp"
+                android:textStyle="bold" />
+
+            <androidx.appcompat.widget.SwitchCompat
+                android:id="@+id/lightModeSwitch"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_alignParentEnd="true"
+                android:layout_centerVertical="true" />
+
+            <TextView
+                android:layout_below="@id/lightModeLabel"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:layout_toStartOf="@id/lightModeSwitch"
+                android:text="Toggles between Light theme and Dark theme.\nलाइट थीम और डार्क थीम के बीच स्विच करें।"
+                android:textColor="@color/text_secondary"
+                android:textSize="12sp" />
+
+        </RelativeLayout>
+
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/demoCard"
+        android:layout_below="@id/lightModeCard"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:background="@drawable/card_background"
+        android:orientation="vertical"
+        android:padding="16dp">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Test &amp; Simulation"
+            android:textColor="@color/text_primary"
+            android:textSize="16sp"
+            android:textStyle="bold"
+            android:layout_marginBottom="4dp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Simulates receiving 5 different emergency alerts in your area after a 7-second delay."
+            android:textColor="@color/text_secondary"
+            android:textSize="12sp"
+            android:layout_marginBottom="12dp" />
+
+        <Button
+            android:id="@+id/btnGenerateDemo"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="GENERATE 5 DEMO ALERTS"
+            android:textColor="@color/white"
+            android:backgroundTint="@color/accent_crimson" />
+
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_below="@id/demoCard"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="16dp"
@@ -95,6 +220,15 @@
             android:text="FORCE STOP BACKGROUND SERVICE"
             android:textColor="@color/white"
             android:backgroundTint="@color/accent_crimson" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:text="Tip: To fix asymmetric P2P connection issues, open Developer Options in your phone settings and disable 'Wi-Fi scan throttling'."
+            android:textColor="@color/text_secondary"
+            android:textSize="12sp"
+            android:textStyle="italic" />
 
     </LinearLayout>
 

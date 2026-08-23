@@ -33,7 +33,7 @@
             android:text="Keep this screen active to broadcast your signal"
             android:textColor="@color/text_secondary"
             android:textStyle="bold"
-            android:textSize="15sp" />
+            android:textSize="17sp" />
 
     </LinearLayout>
 
@@ -43,7 +43,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="16dp"
+        android:padding="12dp"
         android:layout_marginBottom="0dp">
 
         <TextView
@@ -70,6 +70,30 @@
             android:inputType="textMultiLine"
             android:minLines="3"
             android:gravity="top" />
+
+        <RelativeLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_alignParentStart="true"
+                android:layout_centerVertical="true"
+                android:text="NGO, Police only / केवल एनजीओ, पुलिस"
+                android:textColor="@color/text_primary"
+                android:textSize="14sp"
+                android:textStyle="bold" />
+
+            <androidx.appcompat.widget.SwitchCompat
+                android:id="@+id/ngoPoliceOnlySwitch"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_alignParentEnd="true"
+                android:layout_centerVertical="true" />
+
+        </RelativeLayout>
 
     </LinearLayout>
 
@@ -230,7 +254,7 @@
         android:layout_above="@id/locationText"
         android:text="STOP SOS BROADCAST\nआपातकालीन प्रसारण बंद करें"
         android:textColor="@color/white"
-        android:backgroundTint="#2E303F"
+        android:backgroundTint="@color/border_gray"
         android:visibility="gone"
         android:textSize="14sp"
         android:textStyle="bold"

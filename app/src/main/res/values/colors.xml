@@ -5,13 +5,13 @@
     <color name="dark">#172121</color>
     <color name="middark">#444554</color>
     <color name="red">#cf0000</color>
-    <color name="bg_midnight">#0A0B10</color>
-    <color name="bg_card">#1E1F29</color>
+    <color name="bg_midnight">#F4F5F9</color>
+    <color name="bg_card">#FFFFFF</color>
     <color name="accent_crimson">#E63946</color>
     <color name="accent_coral">#FF8A80</color>
-    <color name="text_primary">#FFFFFF</color>
-    <color name="text_secondary">#8E8E93</color>
-    <color name="border_gray">#2C2C35</color>
-    <color name="bubble_sent">#B71C1C</color>
-    <color name="bubble_received">#2C2C35</color>
+    <color name="text_primary">#1C1C1E</color>
+    <color name="text_secondary">#6E6E73</color>
+    <color name="border_gray">#E5E5EA</color>
+    <color name="bubble_sent">#E63946</color>
+    <color name="bubble_received">#E5E5EA</color>
 </resources>
