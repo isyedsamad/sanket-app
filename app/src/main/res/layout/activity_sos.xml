@@ -9,82 +9,124 @@
     android:padding="16dp"
     tools:context=".SOSActivity">
 
+    <!-- Header layout with bilingual typography -->
     <LinearLayout
         android:id="@+id/headerLayout"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
         android:gravity="center"
-        android:layout_marginTop="16dp"
-        android:layout_marginBottom="16dp">
+        android:layout_marginTop="8dp"
+        android:layout_marginBottom="12dp">
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="BROADCAST SOS"
             android:textColor="@color/accent_crimson"
-            android:textSize="24sp"
-            android:textStyle="bold"/>
+            android:textSize="22sp"
+            android:textStyle="bold"
+            android:letterSpacing="0.05" />
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="1dp"
-            android:text="Keep this screen active to broadcast your signal"
+            android:layout_marginTop="2dp"
+            android:text="Keep screen active to broadcast signal"
+            android:textColor="@color/text_primary"
+            android:textSize="13sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="सिग्नल प्रसारित करने के लिए स्क्रीन सक्रिय रखें"
             android:textColor="@color/text_secondary"
-            android:textStyle="bold"
-            android:textSize="17sp" />
+            android:textSize="11sp" />
 
     </LinearLayout>
 
+    <!-- Details Card -->
     <LinearLayout
         android:id="@+id/inputCard"
         android:layout_below="@id/headerLayout"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="12dp"
-        android:layout_marginBottom="0dp">
+        android:layout_marginBottom="8dp">
 
-        <TextView
-            android:layout_width="wrap_content"
+        <LinearLayout
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="ENTER DETAILS / आपदा विवरण दर्ज करें"
-            android:textColor="@color/text_primary"
-            android:textSize="12sp"
-            android:textStyle="bold"
-            android:letterSpacing="0.05"
-            android:layout_marginBottom="1dp" />
+            android:orientation="horizontal"
+            android:gravity="baseline"
+            android:layout_marginBottom="4dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="EMERGENCY DETAILS"
+                android:textColor="@color/text_primary"
+                android:textSize="12sp"
+                android:textStyle="bold"
+                android:letterSpacing="0.04" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:text="• आपदा सहायता विवरण"
+                android:textColor="@color/text_secondary"
+                android:textSize="11sp" />
+
+        </LinearLayout>
 
         <EditText
             android:id="@+id/messageInput"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:hint="Type details... / सहायता विवरण दर्ज करें..."
+            android:hint="Type details... / सहायता विवरण लिखें..."
             android:textColor="@color/text_primary"
             android:textColorHint="@color/text_secondary"
             android:background="@drawable/red_border_input"
             android:padding="12dp"
-            android:layout_marginTop="8dp"
-            android:textSize="15sp"
+            android:textSize="14sp"
             android:inputType="textMultiLine"
-            android:minLines="3"
+            android:minLines="2"
+            android:maxLines="3"
             android:gravity="top" />
 
         <RelativeLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp">
+            android:layout_marginTop="8dp"
+            android:background="@drawable/card_background"
+            android:paddingHorizontal="12dp"
+            android:paddingVertical="8dp">
 
-            <TextView
+            <LinearLayout
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:orientation="vertical"
                 android:layout_alignParentStart="true"
-                android:layout_centerVertical="true"
-                android:text="NGO, Police only / केवल एनजीओ, पुलिस"
-                android:textColor="@color/text_primary"
-                android:textSize="14sp"
-                android:textStyle="bold" />
+                android:layout_centerVertical="true">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="NGO &amp; Police Only"
+                    android:textColor="@color/text_primary"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="केवल एनजीओ और पुलिस अधिकृत"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="10sp" />
+
+            </LinearLayout>
 
             <androidx.appcompat.widget.SwitchCompat
                 android:id="@+id/ngoPoliceOnlySwitch"
@@ -97,126 +139,162 @@
 
     </LinearLayout>
 
+    <!-- Tag Categories -->
     <HorizontalScrollView
         android:id="@+id/tagsScrollView"
         android:layout_below="@id/inputCard"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:scrollbars="none"
-        android:layout_marginBottom="12dp">
+        android:layout_marginBottom="8dp">
 
         <LinearLayout
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:orientation="horizontal"
-            android:paddingHorizontal="2dp"
-            android:paddingVertical="0dp">
+            android:paddingHorizontal="2dp">
 
+            <!-- RESCUE -->
             <LinearLayout
                 android:id="@+id/tagRescue"
-                android:layout_width="90dp"
-                android:layout_height="80dp"
+                android:layout_width="86dp"
+                android:layout_height="76dp"
                 android:background="@drawable/tag_unselected_bg"
                 android:orientation="vertical"
                 android:gravity="center"
-                android:padding="8dp"
-                android:layout_marginHorizontal="5dp">
+                android:padding="6dp"
+                android:layout_marginEnd="8dp">
 
                 <ImageView
-                    android:layout_width="32dp"
-                    android:layout_height="32dp"
+                    android:layout_width="28dp"
+                    android:layout_height="28dp"
                     android:src="@drawable/rescue" />
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="RESCUE\nबचाओ"
+                    android:text="RESCUE"
                     android:textColor="@color/text_primary"
-                    android:textSize="9sp"
+                    android:textSize="10sp"
                     android:textStyle="bold"
                     android:gravity="center"
-                    android:layout_marginTop="4dp" />
+                    android:layout_marginTop="2dp" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="बचाओ"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="9sp"
+                    android:gravity="center" />
 
             </LinearLayout>
 
+            <!-- FOOD -->
             <LinearLayout
                 android:id="@+id/tagFood"
-                android:layout_width="90dp"
-                android:layout_height="80dp"
+                android:layout_width="86dp"
+                android:layout_height="76dp"
                 android:background="@drawable/tag_unselected_bg"
                 android:orientation="vertical"
                 android:gravity="center"
-                android:padding="8dp"
-                android:layout_marginHorizontal="5dp">
+                android:padding="6dp"
+                android:layout_marginEnd="8dp">
 
                 <ImageView
-                    android:layout_width="32dp"
-                    android:layout_height="32dp"
+                    android:layout_width="28dp"
+                    android:layout_height="28dp"
                     android:src="@drawable/food" />
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="FOOD\nभोजन"
+                    android:text="FOOD"
                     android:textColor="@color/text_primary"
-                    android:textSize="9sp"
+                    android:textSize="10sp"
                     android:textStyle="bold"
                     android:gravity="center"
-                    android:layout_marginTop="4dp" />
+                    android:layout_marginTop="2dp" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="भोजन"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="9sp"
+                    android:gravity="center" />
 
             </LinearLayout>
 
+            <!-- MEDICAL -->
             <LinearLayout
                 android:id="@+id/tagMedical"
-                android:layout_width="90dp"
-                android:layout_height="80dp"
+                android:layout_width="86dp"
+                android:layout_height="76dp"
                 android:background="@drawable/tag_unselected_bg"
                 android:orientation="vertical"
                 android:gravity="center"
-                android:padding="8dp"
-                android:layout_marginHorizontal="5dp">
+                android:padding="6dp"
+                android:layout_marginEnd="8dp">
 
                 <ImageView
-                    android:layout_width="32dp"
-                    android:layout_height="32dp"
+                    android:layout_width="28dp"
+                    android:layout_height="28dp"
                     android:src="@drawable/medical" />
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="MEDICAL\nचिकित्सा"
+                    android:text="MEDICAL"
                     android:textColor="@color/text_primary"
-                    android:textSize="9sp"
+                    android:textSize="10sp"
                     android:textStyle="bold"
                     android:gravity="center"
-                    android:layout_marginTop="4dp" />
+                    android:layout_marginTop="2dp" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="चिकित्सा"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="9sp"
+                    android:gravity="center" />
 
             </LinearLayout>
 
+            <!-- FIRE -->
             <LinearLayout
                 android:id="@+id/tagFire"
-                android:layout_width="90dp"
-                android:layout_height="80dp"
+                android:layout_width="86dp"
+                android:layout_height="76dp"
                 android:background="@drawable/tag_unselected_bg"
                 android:orientation="vertical"
                 android:gravity="center"
-                android:padding="8dp"
-                android:layout_marginHorizontal="5dp">
+                android:padding="6dp"
+                android:layout_marginEnd="8dp">
 
                 <ImageView
-                    android:layout_width="32dp"
-                    android:layout_height="32dp"
+                    android:layout_width="28dp"
+                    android:layout_height="28dp"
                     android:src="@drawable/fire" />
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="FIRE\nआग"
+                    android:text="FIRE"
                     android:textColor="@color/text_primary"
-                    android:textSize="9sp"
+                    android:textSize="10sp"
                     android:textStyle="bold"
                     android:gravity="center"
-                    android:layout_marginTop="4dp" />
+                    android:layout_marginTop="2dp" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="आग"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="9sp"
+                    android:gravity="center" />
 
             </LinearLayout>
 
@@ -224,43 +302,104 @@
 
     </HorizontalScrollView>
 
+    <!-- Bottom Status Text -->
     <TextView
         android:id="@+id/statusText"
         android:layout_alignParentBottom="true"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Status: Idle / स्थिति: निष्क्रिय"
+        android:text="Status: Idle • स्थिति: निष्क्रिय"
         android:textColor="@color/text_secondary"
-        android:textSize="14sp"
+        android:textSize="12sp"
         android:textStyle="bold"
         android:gravity="center"
-        android:padding="8dp" />
+        android:paddingVertical="4dp" />
 
-    <TextView
-        android:id="@+id/locationText"
+    <!-- Dedicated GPS Status Indicator Card -->
+    <LinearLayout
+        android:id="@+id/gpsStatusCard"
         android:layout_above="@id/statusText"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Location: 0.0, 0.0 / स्थान: 0.0, 0.0"
-        android:textColor="@color/text_secondary"
-        android:textSize="12sp"
-        android:gravity="center"
-        android:padding="4dp" />
+        android:background="@drawable/gps_status_bg"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:paddingHorizontal="12dp"
+        android:paddingVertical="8dp"
+        android:layout_marginBottom="6dp">
 
+        <ImageView
+            android:id="@+id/gpsStatusIcon"
+            android:layout_width="20dp"
+            android:layout_height="20dp"
+            android:src="@android:drawable/ic_menu_mylocation"
+            android:tint="@color/gps_acquiring_text" />
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_weight="1"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:layout_marginStart="10dp">
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center_vertical">
+
+                <TextView
+                    android:id="@+id/gpsStatusPill"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="ACQUIRING GPS • खोज जारी..."
+                    android:textColor="@color/gps_acquiring_text"
+                    android:background="@drawable/gps_pill_bg"
+                    android:paddingHorizontal="8dp"
+                    android:paddingVertical="2dp"
+                    android:textSize="10sp"
+                    android:textStyle="bold" />
+
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/locationText"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Waiting for satellites... • उपग्रह सिग्नल प्रतीक्षारत..."
+                android:textColor="@color/text_secondary"
+                android:textSize="11sp"
+                android:layout_marginTop="2dp" />
+
+        </LinearLayout>
+
+        <ImageButton
+            android:id="@+id/btnRefreshGps"
+            android:layout_width="32dp"
+            android:layout_height="32dp"
+            android:src="@android:drawable/ic_menu_rotate"
+            android:tint="@color/text_secondary"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="Refresh GPS" />
+
+    </LinearLayout>
+
+    <!-- Stop SOS Button -->
     <Button
         android:id="@+id/stopSOSBtn"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_above="@id/locationText"
-        android:text="STOP SOS BROADCAST\nआपातकालीन प्रसारण बंद करें"
+        android:layout_above="@id/gpsStatusCard"
+        android:text="STOP SOS BROADCAST • प्रसारण रोकें"
         android:textColor="@color/white"
         android:backgroundTint="@color/border_gray"
         android:visibility="gone"
-        android:textSize="14sp"
+        android:textSize="13sp"
         android:textStyle="bold"
         android:layout_marginHorizontal="16dp"
-        android:layout_marginBottom="8dp" />
+        android:layout_marginBottom="6dp" />
 
+    <!-- Pulse radar container with SOS Button -->
     <FrameLayout
         android:id="@+id/radarContainer"
         android:layout_below="@id/tagsScrollView"
@@ -270,39 +409,59 @@
 
         <View
             android:id="@+id/pulseCircle1"
-            android:layout_width="200dp"
-            android:layout_height="200dp"
+            android:layout_width="190dp"
+            android:layout_height="190dp"
             android:layout_gravity="center"
             android:background="@drawable/pulse_circle"
             android:visibility="invisible" />
 
         <View
             android:id="@+id/pulseCircle2"
-            android:layout_width="200dp"
-            android:layout_height="200dp"
+            android:layout_width="190dp"
+            android:layout_height="190dp"
             android:layout_gravity="center"
             android:background="@drawable/pulse_circle"
             android:visibility="invisible" />
 
         <View
             android:id="@+id/pulseCircle3"
-            android:layout_width="200dp"
-            android:layout_height="200dp"
+            android:layout_width="190dp"
+            android:layout_height="190dp"
             android:layout_gravity="center"
             android:background="@drawable/pulse_circle"
             android:visibility="invisible" />
 
-        <androidx.appcompat.widget.AppCompatButton
+        <LinearLayout
             android:id="@+id/startSOSBtn"
-            android:layout_width="200dp"
-            android:layout_height="200dp"
+            android:layout_width="180dp"
+            android:layout_height="180dp"
             android:layout_gravity="center"
-            android:text="SEND SOS\nSOS भेजें"
-            android:textSize="20sp"
-            android:textStyle="bold"
-            android:textColor="@color/white"
             android:background="@drawable/sos_btn"
-            app:lineHeight="25sp" />
+            android:orientation="vertical"
+            android:gravity="center"
+            android:clickable="true"
+            android:focusable="true">
+
+            <TextView
+                android:id="@+id/sosButtonTitle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="SEND SOS"
+                android:textSize="20sp"
+                android:textStyle="bold"
+                android:textColor="@color/white"
+                android:letterSpacing="0.05" />
+
+            <TextView
+                android:id="@+id/sosButtonSubtitle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="आपदा संदेश भेजें"
+                android:textSize="12sp"
+                android:textColor="#FFEAEA"
+                android:layout_marginTop="2dp" />
+
+        </LinearLayout>
 
     </FrameLayout>
 

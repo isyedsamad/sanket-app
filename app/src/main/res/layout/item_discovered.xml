@@ -4,12 +4,12 @@
     android:layout_height="wrap_content"
     android:background="@drawable/card_background"
     android:orientation="horizontal"
-    android:layout_marginBottom="10dp"
+    android:layout_marginBottom="12dp"
     android:clipChildren="true">
 
     <View
         android:id="@+id/cardAccentBorder"
-        android:layout_width="5dp"
+        android:layout_width="6dp"
         android:layout_height="match_parent"
         android:background="#FF5252" />
 
@@ -20,29 +20,30 @@
         android:orientation="vertical"
         android:paddingTop="12dp"
         android:paddingBottom="12dp"
-        android:paddingLeft="15dp"
-        android:paddingRight="15dp">
+        android:paddingLeft="14dp"
+        android:paddingRight="14dp">
 
         <RelativeLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="4dp">
+            android:layout_marginBottom="6dp">
 
             <TextView
                 android:id="@+id/cardSeverity"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="CRITICAL"
+                android:text="CRITICAL / गंभीर"
                 android:textColor="#FF5252"
                 android:textSize="11sp"
-                android:textStyle="bold" />
+                android:textStyle="bold"
+                android:letterSpacing="0.04" />
 
             <TextView
                 android:id="@+id/cardTime"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_alignParentEnd="true"
-                android:text="2 MIN AGO"
+                android:text="JUST NOW • अभी"
                 android:textColor="@color/text_secondary"
                 android:textSize="11sp"
                 android:textStyle="bold" />
@@ -54,22 +55,22 @@
             android:layout_height="wrap_content"
             android:orientation="horizontal"
             android:gravity="center_vertical"
-            android:layout_marginBottom="2dp">
+            android:layout_marginBottom="4dp">
 
             <TextView
                 android:id="@+id/deviceName"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Medical Emergency"
+                android:text="Emergency Node"
                 android:textColor="@color/text_primary"
-                android:textSize="15sp"
+                android:textSize="16sp"
                 android:textStyle="bold" />
 
             <LinearLayout
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:orientation="horizontal"
-                android:layout_marginStart="6dp">
+                android:layout_marginStart="8dp">
 
                 <TextView
                     android:id="@+id/itemTagNgoPoliceOnly"
@@ -77,9 +78,9 @@
                     android:layout_height="wrap_content"
                     android:layout_marginEnd="4dp"
                     android:background="@drawable/tag_crimson_bg"
-                    android:paddingHorizontal="6dp"
+                    android:paddingHorizontal="7dp"
                     android:paddingVertical="2dp"
-                    android:text="NGO/POLICE"
+                    android:text="NGO/POLICE • पुलिस"
                     android:textColor="#E63946"
                     android:textSize="9sp"
                     android:textStyle="bold"
@@ -91,9 +92,9 @@
                     android:layout_height="wrap_content"
                     android:layout_marginEnd="4dp"
                     android:background="@drawable/tag_red_bg"
-                    android:paddingHorizontal="6dp"
+                    android:paddingHorizontal="7dp"
                     android:paddingVertical="2dp"
-                    android:text="RESCUE"
+                    android:text="RESCUE • बचाओ"
                     android:textColor="#FF5252"
                     android:textSize="9sp"
                     android:textStyle="bold"
@@ -105,9 +106,9 @@
                     android:layout_height="wrap_content"
                     android:layout_marginEnd="4dp"
                     android:background="@drawable/tag_lime_bg"
-                    android:paddingHorizontal="6dp"
+                    android:paddingHorizontal="7dp"
                     android:paddingVertical="2dp"
-                    android:text="FOOD"
+                    android:text="FOOD • भोजन"
                     android:textColor="#C0CA33"
                     android:textSize="9sp"
                     android:textStyle="bold"
@@ -119,9 +120,9 @@
                     android:layout_height="wrap_content"
                     android:layout_marginEnd="4dp"
                     android:background="@drawable/tag_lime_bg"
-                    android:paddingHorizontal="6dp"
+                    android:paddingHorizontal="7dp"
                     android:paddingVertical="2dp"
-                    android:text="MEDICAL"
+                    android:text="MED • चिकित्सा"
                     android:textColor="#C0CA33"
                     android:textSize="9sp"
                     android:textStyle="bold"
@@ -133,9 +134,9 @@
                     android:layout_height="wrap_content"
                     android:layout_marginEnd="4dp"
                     android:background="@drawable/tag_red_bg"
-                    android:paddingHorizontal="6dp"
+                    android:paddingHorizontal="7dp"
                     android:paddingVertical="2dp"
-                    android:text="FIRE"
+                    android:text="FIRE • आग"
                     android:textColor="#FF5252"
                     android:textSize="9sp"
                     android:textStyle="bold"
@@ -149,60 +150,81 @@
             android:id="@+id/deviceMsg"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Responder needed at sector 7G..."
+            android:text="Responder needed..."
             android:textColor="@color/text_secondary"
-            android:textStyle="bold"
-            android:textSize="14sp" />
+            android:textSize="13sp"
+            android:lineSpacingExtra="2dp"
+            android:layout_marginBottom="8dp" />
 
-        <RelativeLayout
+        <!-- Coordinates and Actions Row -->
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
+            android:orientation="horizontal"
             android:gravity="center_vertical">
 
+            <!-- Clickable GPS Copy Chip -->
             <LinearLayout
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
+                android:id="@+id/btnCopyLocation"
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:layout_height="32dp"
+                android:background="@drawable/copy_button_bg"
                 android:orientation="horizontal"
                 android:gravity="center_vertical"
-                android:layout_alignParentStart="true"
-                android:layout_centerVertical="true">
+                android:paddingHorizontal="8dp"
+                android:clickable="true"
+                android:focusable="true">
 
                 <ImageView
-                    android:layout_width="15dp"
-                    android:layout_height="15dp"
+                    android:layout_width="14dp"
+                    android:layout_height="14dp"
                     android:src="@android:drawable/ic_menu_mylocation"
-                    android:tint="#FF5252" />
+                    android:tint="@color/accent_crimson" />
 
                 <TextView
                     android:id="@+id/deviceLocation"
+                    android:layout_width="0dp"
+                    android:layout_weight="1"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="6dp"
+                    android:text="45.291, -122.384"
+                    android:textColor="@color/text_primary"
+                    android:textSize="11sp"
+                    android:textStyle="bold"
+                    android:singleLine="true" />
+
+                <TextView
+                    android:id="@+id/copyLabel"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="4dp"
-                    android:text="45.291, -122.384"
+                    android:text="📋 Copy"
                     android:textColor="@color/text_secondary"
-                    android:textSize="12sp"
+                    android:textSize="10sp"
                     android:textStyle="bold" />
 
             </LinearLayout>
 
+            <!-- Map View Button -->
             <androidx.appcompat.widget.AppCompatButton
                 android:id="@+id/btnViewMap"
                 android:layout_width="wrap_content"
-                android:layout_height="28dp"
-                android:layout_alignParentEnd="true"
+                android:layout_height="32dp"
+                android:layout_marginStart="8dp"
                 android:background="@drawable/map_button_bg"
                 android:minHeight="0dp"
                 android:minWidth="0dp"
                 android:paddingVertical="0dp"
                 android:paddingHorizontal="10dp"
-                android:text="View on Map"
-                android:textColor="#FFFFFF"
+                android:text="Map / मानचित्र"
+                android:textColor="@color/white"
                 android:textSize="10sp"
                 android:textStyle="bold" />
 
-        </RelativeLayout>
+        </LinearLayout>
 
     </LinearLayout>
 
 </LinearLayout>
+

@@ -108,6 +108,7 @@
                 android:layout_toStartOf="@id/ngoModeSwitch"
                 android:text="Allows viewing NGO and Police restricted alerts on this device.\nइस डिवाइस पर एनजीओ और पुलिस प्रतिबंधित अलर्ट देखने की अनुमति देता है।"
                 android:textColor="@color/text_secondary"
+                android:lineSpacingExtra="3dp"
                 android:textSize="12sp" />
 
         </RelativeLayout>
@@ -152,6 +153,7 @@
                 android:layout_toStartOf="@id/lightModeSwitch"
                 android:text="Toggles between Light theme and Dark theme.\nलाइट थीम और डार्क थीम के बीच स्विच करें।"
                 android:textColor="@color/text_secondary"
+                android:lineSpacingExtra="3dp"
                 android:textSize="12sp" />
 
         </RelativeLayout>

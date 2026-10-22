@@ -4,7 +4,7 @@
     <color name="white">#FFFFFFFF</color>
     <color name="dark">#172121</color>
     <color name="middark">#444554</color>
-    <color name="red">#cf0000</color>
+    <color name="red">#CF0000</color>
     <color name="bg_midnight">#0A0B10</color>
     <color name="bg_card">#1E1F29</color>
     <color name="accent_crimson">#E63946</color>
@@ -14,4 +14,19 @@
     <color name="border_gray">#2C2C35</color>
     <color name="bubble_sent">#B71C1C</color>
     <color name="bubble_received">#2C2C35</color>
+
+    <!-- Harmonized Theme & UX Colors -->
+    <color name="tag_unselected_bg">#252632</color>
+    <color name="tag_unselected_stroke">#383949</color>
+    <color name="gps_acquiring_bg">#332700</color>
+    <color name="gps_acquiring_text">#FFD54F</color>
+    <color name="gps_locked_bg">#0D3012</color>
+    <color name="gps_locked_text">#81C784</color>
+    <color name="gps_unavailable_bg">#3E1215</color>
+    <color name="gps_unavailable_text">#EF9A9A</color>
+    <color name="screen_gradient_start">#191C24</color>
+    <color name="screen_gradient_end">#0A0B10</color>
+    <color name="copy_chip_bg">#252632</color>
+    <color name="copy_chip_stroke">#383949</color>
 </resources>
+

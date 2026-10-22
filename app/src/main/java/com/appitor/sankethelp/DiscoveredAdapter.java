@@ -1,5 +1,7 @@
 package com.appitor.sankethelp;
 
+import android.content.ClipData;
+import android.content.ClipboardManager;
 import android.content.Context;
 import android.content.Intent;
 import android.net.Uri;
@@ -24,6 +26,7 @@ import android.location.Location;
 import android.location.LocationManager;
 
 import java.util.List;
+import java.util.Locale;
 
 public class DiscoveredAdapter extends ArrayAdapter<DiscoveredEndpoint> {
     private final Context context;
@@ -53,6 +56,7 @@ public class DiscoveredAdapter extends ArrayAdapter<DiscoveredEndpoint> {
         TextView nameText = convertView.findViewById(R.id.deviceName);
         TextView msgText = convertView.findViewById(R.id.deviceMsg);
         TextView locText = convertView.findViewById(R.id.deviceLocation);
+        View copyBtn = convertView.findViewById(R.id.btnCopyLocation);
         Button mapBtn = convertView.findViewById(R.id.btnViewMap);
 
         View accentBorder = convertView.findViewById(R.id.cardAccentBorder);
@@ -81,18 +85,18 @@ public class DiscoveredAdapter extends ArrayAdapter<DiscoveredEndpoint> {
         }
 
         String accentColor = "#FF5252";
-        String severity = "REPORT";
+        String severity = "REPORT • सूचना";
 
         if (ep.isNgoPoliceOnly) {
             accentColor = "#E63946";
-            severity = "RESTRICTED";
+            severity = "RESTRICTED • प्रतिबंधित";
         } else if (ep.tags != null && !ep.tags.isEmpty()) {
             if (ep.tags.contains("r") || ep.tags.contains("a")) {
                 accentColor = "#FF5252";
-                severity = "CRITICAL";
+                severity = "CRITICAL • गंभीर";
             } else if (ep.tags.contains("f") || ep.tags.contains("m")) {
                 accentColor = "#C0CA33";
-                severity = "ASSIST";
+                severity = "ASSIST • सहायता";
             }
         }
 
@@ -102,13 +106,40 @@ public class DiscoveredAdapter extends ArrayAdapter<DiscoveredEndpoint> {
         severityText.setTextColor(Color.parseColor(accentColor));
         severityText.setText(severity);
 
-        long diffMs = System.currentTimeMillis() - ep.timestamp;
-        long diffMin = diffMs / 60000;
-        timeText.setText(diffMin <= 0 ? "JUST NOW" : diffMin + " MIN AGO");
+        timeText.setText(getRelativeTime(ep.timestamp));
 
         nameText.setText(ep.endpointName);
-        msgText.setText(ep.message != null ? ep.message : "No message");
-        locText.setText(String.format(java.util.Locale.US, "%.3f, %.3f", ep.latitude, ep.longitude));
+        msgText.setText(ep.message != null && !ep.message.isEmpty() ? ep.message : "No additional details");
+        
+        String coordsFormatted = String.format(Locale.US, "%.4f, %.4f", ep.latitude, ep.longitude);
+        locText.setText(coordsFormatted);
+
+        if (copyBtn != null) {
+            copyBtn.setOnClickListener(v -> {
+                ClipboardManager clipboard = (ClipboardManager) context.getSystemService(Context.CLIPBOARD_SERVICE);
+                ClipData clip = ClipData.newPlainText("GPS Coordinates", ep.latitude + ", " + ep.longitude);
+                if (clipboard != null) {
+                    clipboard.setPrimaryClip(clip);
+                    Toast.makeText(context, "Copied / कॉपी किया: " + coordsFormatted, Toast.LENGTH_SHORT).show();
+                }
+            });
+        }
+
+        mapBtn.setOnClickListener(v -> {
+            try {
+                String geoUri = "geo:" + ep.latitude + "," + ep.longitude + "?q=" + ep.latitude + "," + ep.longitude + "(SOS: " + ep.endpointName + ")";
+                Intent mapIntent = new Intent(Intent.ACTION_VIEW, Uri.parse(geoUri));
+                context.startActivity(mapIntent);
+            } catch (Exception e) {
+                try {
+                    String webUri = "https://www.google.com/maps/search/?api=1&query=" + ep.latitude + "," + ep.longitude;
+                    Intent browserIntent = new Intent(Intent.ACTION_VIEW, Uri.parse(webUri));
+                    context.startActivity(browserIntent);
+                } catch (Exception ex) {
+                    Toast.makeText(context, "Cannot open map: " + ex.getMessage(), Toast.LENGTH_SHORT).show();
+                }
+            }
+        });
 
         convertView.setOnClickListener(v -> {
             if (RelayManager.getInstance().hasEndpoint(ep.endpointId)) {
@@ -130,14 +161,24 @@ public class DiscoveredAdapter extends ArrayAdapter<DiscoveredEndpoint> {
             }
         });
 
-        mapBtn.setOnClickListener(v -> {
-            String uri = "geo:" + ep.latitude + "," + ep.longitude + "?q=" + ep.latitude + "," + ep.longitude + "(SOS: " + ep.endpointName + ")";
-            Intent mapIntent = new Intent(Intent.ACTION_VIEW, Uri.parse(uri));
-            mapIntent.setPackage("com.google.android.apps.maps");
-            context.startActivity(mapIntent);
-        });
-
         return convertView;
+    }
+
+    private String getRelativeTime(long timestamp) {
+        long diffMs = System.currentTimeMillis() - timestamp;
+        if (diffMs < 45000) {
+            return "JUST NOW • अभी";
+        }
+        long diffMin = diffMs / 60000;
+        if (diffMin < 60) {
+            return diffMin + " MIN AGO • " + diffMin + " मि. पहले";
+        }
+        long diffHr = diffMin / 60;
+        if (diffHr < 24) {
+            return diffHr + " HR AGO • " + diffHr + " घंटे पहले";
+        }
+        long diffDays = diffHr / 24;
+        return diffDays + " D AGO • " + diffDays + " दिन पहले";
     }
 
     private double calculateDistance(double targetLat, double targetLon) {
@@ -161,3 +202,4 @@ public class DiscoveredAdapter extends ArrayAdapter<DiscoveredEndpoint> {
         return 0.4 + (Math.abs(targetLat) % 2.0) * 0.5;
     }
 }
+

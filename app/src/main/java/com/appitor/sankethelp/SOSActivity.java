@@ -11,25 +11,32 @@ import android.content.Intent;
 import android.content.IntentFilter;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
+import android.graphics.drawable.GradientDrawable;
+import android.location.Location;
 import android.os.Build;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.ImageButton;
+import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
 import androidx.appcompat.widget.SwitchCompat;
 
 import com.google.android.gms.location.FusedLocationProviderClient;
 import com.google.android.gms.location.LocationServices;
+import com.google.android.gms.location.Priority;
 import com.google.android.gms.nearby.Nearby;
 import com.google.android.gms.nearby.connection.ConnectionsClient;
+import com.google.android.gms.tasks.CancellationTokenSource;
 
 import org.json.JSONObject;
 
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 import android.animation.AnimatorSet;
 import android.animation.ObjectAnimator;
@@ -41,10 +48,15 @@ public class SOSActivity extends AppCompatActivity {
     private FusedLocationProviderClient fusedLocationClient;
     private Double currentLat = 0.0, currentLon = 0.0;
     private EditText messageInput;
-    private Button startSOSBtn;
+    private View startSOSBtn;
+    private TextView sosButtonTitle;
+    private TextView sosButtonSubtitle;
     private Button stopSOSBtn;
     private TextView statusText;
     private TextView locationText;
+    private TextView gpsStatusPill;
+    private ImageView gpsStatusIcon;
+    private ImageButton btnRefreshGps;
     private SwitchCompat ngoPoliceOnlySwitch;
     private boolean isAdvertising = false;
     private BroadcastReceiver receiver;
@@ -70,14 +82,19 @@ public class SOSActivity extends AppCompatActivity {
         setContentView(R.layout.activity_sos);
         connectionsClient = Nearby.getConnectionsClient(this);
         fusedLocationClient = LocationServices.getFusedLocationProviderClient(this);
-        getLocation();
 
         messageInput = findViewById(R.id.messageInput);
         startSOSBtn = findViewById(R.id.startSOSBtn);
+        sosButtonTitle = findViewById(R.id.sosButtonTitle);
+        sosButtonSubtitle = findViewById(R.id.sosButtonSubtitle);
         stopSOSBtn = findViewById(R.id.stopSOSBtn);
         statusText = findViewById(R.id.statusText);
         locationText = findViewById(R.id.locationText);
+        gpsStatusPill = findViewById(R.id.gpsStatusPill);
+        gpsStatusIcon = findViewById(R.id.gpsStatusIcon);
+        btnRefreshGps = findViewById(R.id.btnRefreshGps);
         ngoPoliceOnlySwitch = findViewById(R.id.ngoPoliceOnlySwitch);
+
         ngoPoliceOnlySwitch.setThumbTintList(android.content.res.ColorStateList.valueOf(android.graphics.Color.parseColor("#F44336")));
         ngoPoliceOnlySwitch.setTrackTintList(android.content.res.ColorStateList.valueOf(android.graphics.Color.parseColor("#E57373")));
         ngoPoliceOnlySwitch.setOnCheckedChangeListener((buttonView, isChecked) -> {
@@ -89,7 +106,6 @@ public class SOSActivity extends AppCompatActivity {
                 ngoPoliceOnlySwitch.setTrackTintList(android.content.res.ColorStateList.valueOf(android.graphics.Color.parseColor("#E57373")));
             }
         });
-        locationText.setText("Location: " + currentLat + ", " + currentLon);
 
         tagRescue = findViewById(R.id.tagRescue);
         tagFood = findViewById(R.id.tagFood);
@@ -116,6 +132,13 @@ public class SOSActivity extends AppCompatActivity {
             tagFire.setBackgroundResource(isFireSelected ? R.drawable.tag_selected_bg : R.drawable.tag_unselected_bg);
         });
 
+        btnRefreshGps.setOnClickListener(v -> {
+            Toast.makeText(this, "Acquiring fresh GPS lock... / स्थान अपडेट हो रहा है...", Toast.LENGTH_SHORT).show();
+            getLocation();
+        });
+
+        getLocation();
+
         pulseCircle1 = findViewById(R.id.pulseCircle1);
         pulseCircle2 = findViewById(R.id.pulseCircle2);
         pulseCircle3 = findViewById(R.id.pulseCircle3);
@@ -128,10 +151,10 @@ public class SOSActivity extends AppCompatActivity {
             else sendMessageToAll();
         });
 
-        ObjectAnimator btnPulseX = ObjectAnimator.ofFloat(startSOSBtn, "scaleX", 1.0f, 1.06f);
+        ObjectAnimator btnPulseX = ObjectAnimator.ofFloat(startSOSBtn, "scaleX", 1.0f, 1.05f);
         btnPulseX.setRepeatCount(ValueAnimator.INFINITE);
         btnPulseX.setRepeatMode(ValueAnimator.REVERSE);
-        ObjectAnimator btnPulseY = ObjectAnimator.ofFloat(startSOSBtn, "scaleY", 1.0f, 1.06f);
+        ObjectAnimator btnPulseY = ObjectAnimator.ofFloat(startSOSBtn, "scaleY", 1.0f, 1.05f);
         btnPulseY.setRepeatCount(ValueAnimator.INFINITE);
         btnPulseY.setRepeatMode(ValueAnimator.REVERSE);
         AnimatorSet btnBreathing = new AnimatorSet();
@@ -147,7 +170,7 @@ public class SOSActivity extends AppCompatActivity {
                 if (SanketService.ENDPOINT_UPDATED_ACTION.equals(intent.getAction())) {
                     runOnUiThread(() -> {
                         int count = RelayManager.getInstance().getActiveEndpointsCount();
-                        statusText.setText("Connected / जुड़े हुए: " + count + " user(s)");
+                        statusText.setText("Connected / जुड़े हुए: " + count + " node(s)");
                     });
                 }
             }
@@ -161,8 +184,55 @@ public class SOSActivity extends AppCompatActivity {
 
         int count = RelayManager.getInstance().getActiveEndpointsCount();
         if (count > 0) {
-            statusText.setText("Connected / जुड़े हुए: " + count + " user(s)");
+            statusText.setText("Connected / जुड़े हुए: " + count + " node(s)");
         }
+    }
+
+    private float dpToPx(int dp) {
+        return dp * getResources().getDisplayMetrics().density;
+    }
+
+    private void setGpsAcquiring() {
+        if (gpsStatusPill == null) return;
+        gpsStatusPill.setText("ACQUIRING GPS • खोज जारी...");
+        gpsStatusPill.setTextColor(ContextCompat.getColor(this, R.color.gps_acquiring_text));
+        GradientDrawable pillBg = new GradientDrawable();
+        pillBg.setCornerRadius(dpToPx(12));
+        pillBg.setColor(ContextCompat.getColor(this, R.color.gps_acquiring_bg));
+        gpsStatusPill.setBackground(pillBg);
+        gpsStatusIcon.setColorFilter(ContextCompat.getColor(this, R.color.gps_acquiring_text));
+        locationText.setText("Acquiring GPS fix... • उपग्रह सिग्नल प्रतीक्षारत...");
+    }
+
+    private void updateGpsLocked(Location location) {
+        currentLat = location.getLatitude();
+        currentLon = location.getLongitude();
+        float accuracy = location.getAccuracy();
+
+        if (gpsStatusPill == null) return;
+        gpsStatusPill.setText("GPS LOCKED • स्थान प्राप्त");
+        gpsStatusPill.setTextColor(ContextCompat.getColor(this, R.color.gps_locked_text));
+        GradientDrawable pillBg = new GradientDrawable();
+        pillBg.setCornerRadius(dpToPx(12));
+        pillBg.setColor(ContextCompat.getColor(this, R.color.gps_locked_bg));
+        gpsStatusPill.setBackground(pillBg);
+        gpsStatusIcon.setColorFilter(ContextCompat.getColor(this, R.color.gps_locked_text));
+
+        String accStr = accuracy > 0 ? String.format(Locale.US, " (±%.0fm)", accuracy) : "";
+        locationText.setText(String.format(Locale.US, "%.5f, %.5f%s", currentLat, currentLon, accStr));
+    }
+
+    private void updateGpsUnavailable(String reason) {
+        if (gpsStatusPill == null) return;
+        gpsStatusPill.setText("GPS UNAVAILABLE • अनुपलब्ध");
+        gpsStatusPill.setTextColor(ContextCompat.getColor(this, R.color.gps_unavailable_text));
+        GradientDrawable pillBg = new GradientDrawable();
+        pillBg.setCornerRadius(dpToPx(12));
+        pillBg.setColor(ContextCompat.getColor(this, R.color.gps_unavailable_bg));
+        gpsStatusPill.setBackground(pillBg);
+        gpsStatusIcon.setColorFilter(ContextCompat.getColor(this, R.color.gps_unavailable_text));
+
+        locationText.setText("Location unavailable • टैप करके पुनः प्रयास करें");
     }
 
     private void getLocation() {
@@ -170,19 +240,36 @@ public class SOSActivity extends AppCompatActivity {
             ActivityCompat.requestPermissions(this,
                     new String[]{Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION},
                     REQUEST_LOCATION_PERMISSION);
+            setGpsAcquiring();
             return;
         }
 
-        fusedLocationClient.getLastLocation()
+        setGpsAcquiring();
+        CancellationTokenSource cts = new CancellationTokenSource();
+        fusedLocationClient.getCurrentLocation(Priority.PRIORITY_HIGH_ACCURACY, cts.getToken())
                 .addOnSuccessListener(location -> {
                     if (location != null) {
-                        currentLat = location.getLatitude();
-                        currentLon = location.getLongitude();
-                        locationText.setText("Location / स्थान: " + currentLat + ", " + currentLon);
+                        updateGpsLocked(location);
+                    } else {
+                        fusedLocationClient.getLastLocation().addOnSuccessListener(loc -> {
+                            if (loc != null) updateGpsLocked(loc);
+                            else updateGpsUnavailable("No GPS lock");
+                        }).addOnFailureListener(e -> updateGpsUnavailable(e.getMessage()));
                     }
                 })
-                .addOnFailureListener(e ->
-                        Toast.makeText(this, "Failed to get location: " + e.getMessage(), Toast.LENGTH_SHORT).show());
+                .addOnFailureListener(e -> updateGpsUnavailable(e.getMessage()));
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions, @NonNull int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode == REQUEST_LOCATION_PERMISSION) {
+            if (grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
+                getLocation();
+            } else {
+                updateGpsUnavailable("Location permission denied");
+            }
+        }
     }
 
     private void requestNearbyPermissions() {
@@ -295,6 +382,7 @@ public class SOSActivity extends AppCompatActivity {
             meta.put("lon", currentLon);
             meta.put("tg", tagsString);
             meta.put("np", ngoPoliceOnlySwitch.isChecked() ? 1 : 0);
+            meta.put("t", System.currentTimeMillis());
 
             Intent serviceIntent = new Intent(this, SanketService.class);
             serviceIntent.setAction(SanketService.ACTION_START_ADVERTISING);
@@ -303,9 +391,10 @@ public class SOSActivity extends AppCompatActivity {
             ContextCompat.startForegroundService(this, serviceIntent);
 
             isAdvertising = true;
-            startSOSBtn.setText("Sending...");
+            if (sosButtonTitle != null) sosButtonTitle.setText("SENDING...");
+            if (sosButtonSubtitle != null) sosButtonSubtitle.setText("प्रसारण सक्रिय...");
             stopSOSBtn.setVisibility(View.VISIBLE);
-            statusText.setText("SOS Active 🚨 Waiting... / सक्रिय 🚨 प्रतीक्षा जारी...");
+            statusText.setText("SOS Active 🚨 Waiting... • सक्रिय 🚨 प्रतीक्षा जारी...");
             startPulseAnimation();
         } catch (Exception e) {
             Toast.makeText(this, "Error: " + e.getMessage(), Toast.LENGTH_SHORT).show();
@@ -318,9 +407,10 @@ public class SOSActivity extends AppCompatActivity {
         startService(serviceIntent);
 
         isAdvertising = false;
-        startSOSBtn.setText("START SOS / शुरू करें");
+        if (sosButtonTitle != null) sosButtonTitle.setText("SEND SOS");
+        if (sosButtonSubtitle != null) sosButtonSubtitle.setText("आपदा संदेश भेजें");
         stopSOSBtn.setVisibility(View.GONE);
-        statusText.setText("Status: Idle / स्थिति: निष्क्रिय");
+        statusText.setText("Status: Idle • स्थिति: निष्क्रिय");
         stopPulseAnimation();
     }
 
